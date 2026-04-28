@@ -185,7 +185,7 @@ function MicSetup({ onDone }) {
       </h1>
 
       {/* Intro */}
-      <p style={{fontSize:13.5,color:'var(--primary)',lineHeight:1.7,marginBottom:14}}>
+      <p style={{fontSize:13.5,color:'var(--muted)',lineHeight:1.7,marginBottom:14}}>
         Per rispondere ad alcune domande, dovrai utilizzare il microfono.
       </p>
 
@@ -196,12 +196,12 @@ function MicSetup({ onDone }) {
         <li>Premi la barra per avviare la registrazione.</li>
         <li>
           Leggi la frase ad alta voce:
-          <div style={{marginTop:6,marginBottom:2,padding:'8px 12px',background:'hsl(197,100%,97%)',borderLeft:'3px solid var(--primary)',fontStyle:'italic',fontSize:14,fontWeight:600,color:'var(--foreground)',lineHeight:1.5}}>
+          <div style={{marginTop:6,marginBottom:2,padding:'9px 13px',background:'hsl(197,100%,97%)',border:'1px solid hsl(197,80%,82%)',fontStyle:'italic',fontSize:14,fontWeight:600,color:'var(--foreground)',lineHeight:1.5}}>
             "I can hear my voice when I listen to my recording."
           </div>
         </li>
         <li>Premi Stop per terminare la registrazione.</li>
-        <li>Ascolta la registrazione e verifica la qualità del suono.</li>
+        <li><strong>Ascolta la registrazione</strong> e verifica che si senta chiaramente la tua voce.</li>
       </ol>
 
       <p style={{fontSize:13.5,lineHeight:1.7,marginBottom:16}}>
@@ -238,40 +238,66 @@ function MicSetup({ onDone }) {
 
       {/* Too short warning */}
       {hasRec && !longEnough && (
-        <p className="fade-in" style={{fontSize:12.5,color:'var(--destructive)',marginTop:7}}>
-          ⚠️ Registrazione troppo corta — parla per almeno {MIN_SEC} secondi.
-        </p>
+        <div className="fade-in" style={{marginTop:8,display:'flex',alignItems:'center',gap:6,fontSize:12.5,color:'var(--destructive)'}}>
+          <WarnSvg/> Registrazione troppo corta — parla per almeno {MIN_SEC} secondi.
+        </div>
       )}
 
-      {/* Redo link */}
+      {/* Listen nudge — appears after recording, disappears once user pressed play */}
+      {hasRec && longEnough && !hasListened && (
+        <div className="fade-in" style={{
+          marginTop:8,padding:'10px 13px',
+          background:'hsl(197,100%,96%)',border:'1px solid hsl(197,80%,82%)',
+          fontSize:13,color:'hsl(197,70%,28%)',
+          display:'flex',alignItems:'center',gap:8,lineHeight:1.5
+        }}>
+          <span style={{flexShrink:0,fontSize:15}}>▶</span>
+          <span>Premi <strong>▶</strong> per ascoltare la registrazione e verificare la qualità audio prima di confermare.</span>
+        </div>
+      )}
+
+      {/* Redo button — visible secondary, not a ghost text link */}
       {hasRec && !confirmed && (
-        <div style={{marginTop:8}}>
-          <button onClick={handleRedo} style={{background:'none',border:'none',padding:0,cursor:'pointer',fontSize:12.5,color:'var(--muted)',textDecoration:'underline',fontFamily:'var(--font-body)'}}
-          onMouseEnter={e=>{e.currentTarget.style.color='var(--foreground)';}}
-          onMouseLeave={e=>{e.currentTarget.style.color='var(--muted)';}}>
-            Rifai registrazione
+        <div style={{marginTop:10}}>
+          <button
+            onClick={handleRedo}
+            style={{
+              background:'none',border:'1.5px solid var(--border)',
+              padding:'8px 16px',cursor:'pointer',fontSize:13,
+              color:'var(--muted)',fontFamily:'var(--font-body)',
+              display:'flex',alignItems:'center',gap:6,
+              transition:'border-color 0.15s, color 0.15s',
+            }}
+            onMouseEnter={e=>{e.currentTarget.style.borderColor='var(--foreground)';e.currentTarget.style.color='var(--foreground)';}}
+            onMouseLeave={e=>{e.currentTarget.style.borderColor='var(--border)';e.currentTarget.style.color='var(--muted)';}}>
+            ↺ Rifai registrazione
           </button>
         </div>
       )}
 
       {/* Confermo / Segnala problema — appear after canConfirm */}
       {canConfirm && !confirmed && (
-        <div className="fade-in" style={{marginTop:18,display:'flex',gap:10,flexWrap:'wrap'}}>
-          <button onClick={()=>setConfirmed(true)} style={{
-            flex:1,minWidth:140,padding:'11px 8px',
-            background:'var(--primary)',color:'#fff',border:'none',cursor:'pointer',
-            fontSize:15,fontWeight:700,fontFamily:'var(--font-mono)',
-          }}>
-            Confermo
-          </button>
-          <button onClick={()=>setProblemOpen(true)} style={{
-            flex:1,minWidth:140,padding:'11px 8px',
-            background:'none',color:'var(--destructive)',border:'1.5px solid var(--destructive)',
-            cursor:'pointer',fontSize:14,fontWeight:600,fontFamily:'var(--font-body)',
-            display:'flex',alignItems:'center',justifyContent:'center',gap:6,
-          }}>
-            <WarnSvg/> Segnala un problema
-          </button>
+        <div className="fade-in" style={{marginTop:18}}>
+          <p style={{fontSize:14,fontWeight:600,marginBottom:10,color:'var(--foreground)'}}>
+            Riesci a sentire la tua voce chiaramente?
+          </p>
+          <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+            <button onClick={()=>setConfirmed(true)} style={{
+              flex:1,minWidth:140,padding:'11px 8px',
+              background:'var(--primary)',color:'#fff',border:'none',cursor:'pointer',
+              fontSize:15,fontWeight:700,fontFamily:'var(--font-mono)',
+            }}>
+              Sì, confermo
+            </button>
+            <button onClick={()=>setProblemOpen(true)} style={{
+              flex:1,minWidth:140,padding:'11px 8px',
+              background:'none',color:'var(--destructive)',border:'1.5px solid var(--destructive)',
+              cursor:'pointer',fontSize:14,fontWeight:600,fontFamily:'var(--font-body)',
+              display:'flex',alignItems:'center',justifyContent:'center',gap:6,
+            }}>
+              <WarnSvg/> No, ho un problema
+            </button>
+          </div>
         </div>
       )}
 
@@ -400,7 +426,7 @@ function ExamRecorder() {
             onMouseEnter={e=>{e.currentTarget.style.opacity='0.7';}}
             onMouseLeave={e=>{e.currentTarget.style.opacity='1';}}
           >
-            Click here if you want to retake the answer.
+            Clicca qui se vuoi registrare di nuovo.
           </button>
         </p>
       )}
